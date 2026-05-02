@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # Neo4j Configuration
+  # A native graph database designed for storing and querying highly connected data
+  neo4j:
+    image: neo4j:latest
+    container_name: neo4j_movielens
+    restart: unless-stopped
+    ports:
+      - "7474:7474" # HTTP web interface port
+      - "7687:7687" # Bolt protocol port used by drivers
+    environment:
+      NEO4J_AUTH: ${NEO4J_USERNAME}/${NEO4J_PASSWORD}
+      NEO4J_PLUGINS: '["apoc", "graph-data-science"]'
+      NEO4J_dbms_security_procedures_unrestricted: "apoc.*,gds.*"
+      NEO4J_dbms_security_procedures_allowlist: "apoc.*,gds.*"
+      NEO4J_dbms_security_allow__csv__import__from__file__urls: "true"
+      NEO4J_dbms_directories_import: "/import"
+      NEO4J_dbms_memory_heap_initial__size: "1G"
+      NEO4J_dbms_memory_heap_max__size: "4G"
+      NEO4J_dbms_memory_transaction_total_max: "2G"
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - ./import/local:/import
+
+# Define separate named volumes to ensure data persistence across container restarts
+volumes:
+  neo4j_data:
+  neo4j_logs:
